@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4634'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='33' font-weight='700' fill='%23d19049'%3EW%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e4634'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='38' font-weight='700' fill='%23d19049'%3EW%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -437,6 +437,9 @@ h1 {
 .penny b.k { color: var(--ink); }
 .penny-grid.dim .penny:not(.hot) { opacity: 0.18; }
 .penny-grid.dim .penny.hot { transform: scale(1.1); }
+/* the coin grid is a hover instrument; on touch screens and small phones the
+   category rows carry the same figures, so the coins step aside */
+@media (hover: none), (max-width: 640px) { .penny-grid { display: none; } .dollar-viz { grid-template-columns: 1fr; margin-top: 0.5rem; } }
 .cat-rows { display: flex; flex-direction: column; }
 .cat-row {
   appearance: none; background: none; border: 0; font: inherit; cursor: pointer;
@@ -1159,8 +1162,8 @@ select {
     </div>
     <div class="hero">
       <div>
-        <h1>The Margaret L.&nbsp;Wendt Foundation</h1>
-        <p class="hero-meta">Buffalo, NY · Tax-exempt since August 1958 · EIN <code>16-6030037</code></p>
+        <h1>The Margaret L. Wendt&nbsp;Foundation</h1>
+        <p class="hero-meta">Buffalo, NY · EIN <code>16-6030037</code></p>
         <p class="lede">
           <strong>The grants the foundation awarded</strong> — every dollar paid to 156 organizations,
           as reported in its Form&nbsp;990-PF grants-paid schedule (Part&nbsp;XIV in current filings, formerly
@@ -1269,7 +1272,7 @@ select {
           <span class="snum" aria-hidden="true">IV</span>
           <h2>Where a granted dollar goes</h2>
           <span class="sec-rule" aria-hidden="true"></span>
-          <span class="sub">Most purposes are filed “available upon request” — names do the grouping; rules in Methodology</span>
+          <span class="sub">Grouped by the filing’s own words — full rule table in Methodology</span>
         </div>
         <p class="card-lede" id="lede-cats">—</p>
         <div class="dollar-viz">
@@ -1422,9 +1425,7 @@ select {
         <p>
           Summary sites often report a foundation’s <em>total</em> charitable disbursements — the grants
           this ledger counts (Part&nbsp;I, line&nbsp;25(d)) plus the foundation’s own charitable operating
-          costs (line&nbsp;24(d): administration in support of grantmaking). These e-filings do not
-          populate line&nbsp;26(d), so the totals below are computed sums of the two filed lines and are
-          labeled as such:
+          costs (line&nbsp;24(d)). These e-filings do not populate line&nbsp;26(d), so the totals below are computed sums of the two filed lines and are labeled as such:
         </p>
         <div class="tie-cards">
           <div class="tie-card"><div class="tc-top"><span class="tc-y">2020</span></div>
@@ -1518,7 +1519,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
   const grants = DATA.grants;
   const tieout = DATA.meta.tieout;
   const LATEST = YEARS[YEARS.length - 1];
-  const PREV = YEARS[YEARS.length - 2];
+  const PREV = YEARS.length > 1 ? YEARS[YEARS.length - 2] : null;   // a one-year record has no prior year
 
   // ---------- formatting ----------
   const money = (n) => '$' + Number(n).toLocaleString('en-US');
@@ -1627,7 +1628,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
     ? sortedAmts[(sortedAmts.length - 1) / 2]
     : (sortedAmts[sortedAmts.length / 2 - 1] + sortedAmts[sortedAmts.length / 2]) / 2;
   const top5Share = entList.slice(0, 5).reduce((s, e) => s + e.total, 0) / GRAND;
-  const latestDelta = (byYear[LATEST].sum - byYear[PREV].sum) / byYear[PREV].sum;
+  const latestDelta = PREV === null ? null : (byYear[LATEST].sum - byYear[PREV].sum) / byYear[PREV].sum;
 
   // purpose taxonomy — two published steps. Step 1: keywords in the filed purpose,
   // field categories before mechanism categories (a scholarship for a science hall
@@ -1703,7 +1704,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
     newIn[y] = nw; returningIn[y] = ret;
   });
   const movers = entList
-    .map((e) => ({ e, prev: entYearSum(e, PREV), cur: entYearSum(e, LATEST) }))
+    .map((e) => ({ e, prev: PREV === null ? 0 : entYearSum(e, PREV), cur: entYearSum(e, LATEST) }))
     .filter((m) => m.prev > 0 || m.cur > 0)
     .map((m) => ({ ...m, d: m.cur - m.prev }))
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d))
@@ -1894,6 +1895,13 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
   // ---------- overview ----------
   function renderTrend() {
     const host = $('trend');
+    if (YEARS.length < 2) {           // one filed year is not a trend; hide the card entirely
+      const card = $('trend').closest('.card');
+      if (card) card.hidden = true;
+      const cards = document.getElementById('tr-cards');
+      if (cards) cards.hidden = true;
+      return;
+    }
     const tipEl = $('tr-tip');
     const W = 560, H = 228, pad = { t: 34, r: 18, b: 16, l: 36 };
     const maxV = Math.max(...YEARS.map((y) => byYear[y].sum)) * 1.12;
@@ -1906,7 +1914,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
       line += ` C ${cx} ${pts[i-1][1]}, ${cx} ${pts[i][1]}, ${pts[i][0]} ${pts[i][1]}`;
     }
     const area = line + ` L ${pts[pts.length-1][0]} ${yAt(0)} L ${pts[0][0]} ${yAt(0)} Z`;
-    const tickStep = (() => { // 2-4 gridlines whatever the corpus size
+    const tickStep = (() => {
       const raw = maxV / 3;
       const mag = Math.pow(10, Math.floor(Math.log10(raw)));
       for (const m of [1, 2, 5, 10]) if (m * mag >= raw) return m * mag;
@@ -2049,7 +2057,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
           });
           return [...m.values()].sort((a, b) => b.sum - a.sum).map((c) => ({ ...c, color: catColorOf(c.key) }));
         })();
-    const sPrev = SY === null ? PREV : (SY > YEARS[0] ? SY - 1 : null);
+    const sPrev = SY === null ? PREV : (YEARS.indexOf(SY) > 0 ? YEARS[YEARS.indexOf(SY) - 1] : null);
     const sMovers = SY === null ? movers
       : (sPrev === null ? [] : entList
           .map((e) => ({ e, prev: entYearSum(e, sPrev), cur: entYearSum(e, SY) }))
@@ -2090,7 +2098,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
         : `Giving concentrates among returning grantees: <strong>${returningIn[nrY]} of ${newIn[nrY] + returningIn[nrY]}</strong> recipients in ${nrY} had been funded before.`;
       const cTop = sCatList.find((c) => c.key !== CAT_OTHER);
       const cOther = sCatList.find((c) => c.key === CAT_OTHER) || { sum: 0, count: 0 };
-      $('lede-cats').innerHTML = `<strong>${esc(cTop.key)}</strong> leads at <strong>${moneyCompact(cTop.sum)}</strong> across ${cTop.count} ${grantsWord(cTop.count)}. Where the filing\u2019s words name no field, nothing is guessed \u2014 <strong>${moneyCompact(cOther.sum)}</strong> stays in ${esc(CAT_OTHER.toLowerCase())} \u2014 nearly all of it filed \u201cavailable upon request.\u201d`;
+      $('lede-cats').innerHTML = `<strong>${esc(cTop.key)}</strong> leads at <strong>${moneyCompact(cTop.sum)}</strong> across ${cTop.count} ${grantsWord(cTop.count)}. Where the filing\u2019s words name no field, nothing is guessed \u2014 <strong>${moneyCompact(cOther.sum)}</strong> stays in ${esc(CAT_OTHER.toLowerCase())}.`;
       const m0 = sMovers[0];
       $('lede-movers').innerHTML = m0
         ? `The largest single swing into ${SY !== null ? SY : LATEST}: <strong>${esc(dc(m0.e.display))}</strong>, ${m0.d >= 0 ? 'up' : 'down'} <strong>${moneyCompact(Math.abs(m0.d))}</strong> versus ${sPrev !== null ? sPrev : PREV}.`
@@ -2753,7 +2761,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
     const dEl = $('kpi-delta');
     dEl.classList.remove('up', 'down');
     const dy = SY !== null ? SY : LATEST;
-    const dp = dy > YEARS[0] ? dy - 1 : null;
+    const dp = YEARS.indexOf(dy) > 0 ? YEARS[YEARS.indexOf(dy) - 1] : null; // prior FILED year, not dy-1 (years can be non-contiguous when one is withheld)
     dEl.parentElement.querySelector('.k-label').textContent = SY === null ? 'Latest year' : 'Year change';
     if (dp === null) {
       dEl.textContent = '—';
@@ -2864,7 +2872,7 @@ window.WENDT_DATA={"meta":{"foundation":"The Margaret L. Wendt Foundation","ein"
           <td class="cm-kw">No listed word appears in the purpose or the recipient name — left unassigned rather than guessed.</td>
           <td class="cm-n">${other.count}</td><td class="cm-v">${money(other.sum)}</td><td class="cm-p">${(other.sum / GRAND * 100).toFixed(1)}%</td></tr>
       </tbody></table></div>
-      <p class="cm-note">Field rules run first, top to bottom; a mechanism label (capital, operating, endowment) applies only when the purpose names no field. When the purpose names nothing at all, the same field words are read against the recipient\u2019s filed name — that second step decided ${s2count} grants (${money(s2sum)}) \u2014 essential here, because the foundation files most purposes as \u201cavailable upon request.\u201d For example, a grant filed that way to Buffalo Philharmonic Orchestra Society is grouped by what the recipient\u2019s name says. This table <em>is</em> the classifier: the page runs exactly these rules, nothing more.</p>`;
+      <p class="cm-note">Field rules run first, top to bottom; a mechanism label (capital, operating, endowment) applies only when the purpose names no field. When the purpose names nothing at all, the same field words are read against the recipient\u2019s filed name — that second step decided ${s2count} grants (${money(s2sum)}); for example \u201cNext Generation Initiative\u201d carries no field, but its recipient — Buffalo Philharmonic Orchestra Society — does. This table <em>is</em> the classifier: the page runs exactly these rules, nothing more.</p>`;
   })();
 
   // entrance choreography — staggered within a viewport batch
